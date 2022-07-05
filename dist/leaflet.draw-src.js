@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+acbeaf5, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+7369990, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+acbeaf5";
+L.drawVersion = "1.0.2+7369990";
 /**
  * @class L.Draw
  * @aka Draw
@@ -127,6 +127,11 @@ L.drawLocal = {
 			marker: {
 				tooltip: {
 					start: 'Click map to place marker.'
+				}
+			},
+			markerGroup: {
+				tooltip: {
+					start: 'Click map to add marker.'
 				}
 			},
 			polygon: {
@@ -1460,7 +1465,7 @@ L.Draw.MarkerGroup = L.Draw.Feature.extend({
 		// Save the type so super can fire, need to do this as cannot do this.TYPE :(
 		this.type = L.Draw.MarkerGroup.TYPE;
 
-		this._initialLabelText = "Click map to add marker."
+		this._initialLabelText = L.drawLocal.draw.handlers.markerGroup.tooltip.start
 
 		L.Draw.Feature.prototype.initialize.call(this, map, options);
 	},
