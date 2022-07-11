@@ -122,11 +122,6 @@ L.drawLocal = {
 					start: 'Click map to place marker.'
 				}
 			},
-			markerGroup: {
-				tooltip: {
-					start: 'Click map to add marker.'
-				}
-			},
 			polygon: {
 				tooltip: {
 					start: 'Click to start drawing shape.',
