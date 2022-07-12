@@ -22,7 +22,7 @@ L.Draw.MarkerGroup = L.Draw.Feature.extend({
 		// Save the type so super can fire, need to do this as cannot do this.TYPE :(
 		this.type = L.Draw.MarkerGroup.TYPE;
 
-		this._initialLabelText = L.drawLocal.draw.handlers.markerGroup.tooltip.start
+		this._initialLabelText = L.drawLocal.draw.handlers.marker.tooltip.start
 
 		L.Draw.Feature.prototype.initialize.call(this, map, options);
 	},
