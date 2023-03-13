@@ -25,11 +25,8 @@ L.Edit.Circle = L.Edit.CircleMarker.extend({
 		var moveLatLng = this._moveMarker.getLatLng();
 
 		// Calculate the radius based on the version
-		if (L.GeometryUtil.isVersion07x()) {
-			radius = moveLatLng.distanceTo(latlng);
-		} else {
-			radius = this._map.distance(moveLatLng, latlng);
-		}
+		var radius = L.GeometryUtil.isVersion07x() ?  moveLatLng.distanceTo(latlng) : this._map.distance(moveLatLng, latlng);
+
 		this._shape.setRadius(radius);
 
 		if (this._map.editTooltip) {
