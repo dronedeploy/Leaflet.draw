@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+10aae2d, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+f4aee15, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+10aae2d";
+L.drawVersion = "1.0.2+f4aee15";
 /**
  * @class L.Draw
  * @aka Draw
@@ -3102,11 +3102,8 @@ L.Edit.Circle = L.Edit.CircleMarker.extend({
 		var moveLatLng = this._moveMarker.getLatLng();
 
 		// Calculate the radius based on the version
-		if (L.GeometryUtil.isVersion07x()) {
-			radius = moveLatLng.distanceTo(latlng);
-		} else {
-			radius = this._map.distance(moveLatLng, latlng);
-		}
+		var radius = L.GeometryUtil.isVersion07x() ?  moveLatLng.distanceTo(latlng) : this._map.distance(moveLatLng, latlng);
+
 		this._shape.setRadius(radius);
 
 		if (this._map.editTooltip) {
