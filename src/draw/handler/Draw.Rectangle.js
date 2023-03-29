@@ -71,12 +71,26 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 		L.Draw.SimpleShape.prototype._fireCreatedEvent.call(this, rectangle);
 	},
 
+	_onMouseMove: function(e) {
+		var latlng = e.latlng;
+		this._tooltip.updatePosition(latlng);
+		if (this._isCurrentlyTwoClickDrawing) {
+			this._drawShape(latlng);
+			this._tooltip.updateContent(this._getTooltipText(e));
+		}
+	},
+
 	_getTooltipText: function () {
 		var tooltipText = L.Draw.SimpleShape.prototype._getTooltipText.call(this),
 			shape = this._shape,
-			showArea = this.options.showArea,
+			showArea = this.options.shapeOptions.showArea,
 			latLngs, area, subtext;
+		var bounds = this._shape.getBounds();
+		var width = this._map.distance(bounds.getNorthWest(), bounds.getNorthEast());
+		var height = this._map.distance(bounds.getNorthWest(), bounds.getSouthWest());
 
+		console.log(width);
+		console.log(height);
 		if (shape) {
 			latLngs = this._shape._defaultShape ? this._shape._defaultShape() : this._shape.getLatLngs();
 			area = L.GeometryUtil.geodesicArea(latLngs);
