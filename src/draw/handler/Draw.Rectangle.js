@@ -71,12 +71,15 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 		L.Draw.SimpleShape.prototype._fireCreatedEvent.call(this, rectangle);
 	},
 
-	_onMouseMove: function(e) {
+	/**
+	 * Begin DD custom handlers
+	 */
+	_onMouseMove: function (e) {
 		var latlng = e.latlng;
 		this._tooltip.updatePosition(latlng);
 		if (this._isCurrentlyTwoClickDrawing) {
 			this._drawShape(latlng);
-			this._tooltip.updateContent(this._getTooltipText(e));
+			this._tooltip.updateContent(this._getTooltipText());
 		}
 	},
 
@@ -84,17 +87,17 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 		var tooltipText = L.Draw.SimpleShape.prototype._getTooltipText.call(this),
 			shape = this._shape,
 			showArea = this.options.shapeOptions.showArea,
+			isMetric = false,
 			latLngs, area, subtext;
-		var bounds = this._shape.getBounds();
-		var width = this._map.distance(bounds.getNorthWest(), bounds.getNorthEast());
-		var height = this._map.distance(bounds.getNorthWest(), bounds.getSouthWest());
 
-		console.log(width);
-		console.log(height);
+		var bounds = this._shape.getBounds();
+		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric);
+
 		if (shape) {
 			latLngs = this._shape._defaultShape ? this._shape._defaultShape() : this._shape.getLatLngs();
 			area = L.GeometryUtil.geodesicArea(latLngs);
-			subtext = showArea ? L.GeometryUtil.readableArea(area, this.options.metric) : '';
+			subtext = "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
+			subtext += showArea ? "<br>Area: " + L.GeometryUtil.readableArea(area, this.options.metric) : '';
 		}
 
 		return {
@@ -102,6 +105,9 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			subtext: subtext
 		};
 	}
+	/**
+	 * End DD custom handlers
+	 */
 });
 
 function _hasAncestor(el, cls) {

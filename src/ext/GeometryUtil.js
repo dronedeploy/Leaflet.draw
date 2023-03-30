@@ -161,6 +161,16 @@
 			//If Version is == 0.7.*
 			return parseInt(version[0], 10) === 0 && parseInt(version[1], 10) === 7;
 		},
+
+		// @method getRectangleDimensions(map, latLngBounds, isMetric): { width: number, length: number}
+		// Returns length as distance between most NW and SW points and width as distance between most NW and NE points
+		getRectangleDimensions: function(map, latLngBounds, isMetric) {
+			var length = map.distance(latLngBounds.getNorthWest(), latLngBounds.getSouthWest());
+			var formattedLength = L.GeometryUtil.readableDistance(length, true, false, false, 2)
+			var width = map.distance(latLngBounds.getNorthWest(), latLngBounds.getNorthEast());
+			var formattedWidth = L.GeometryUtil.readableDistance(width, true, false, false, 2)
+			return { width: formattedWidth, length: formattedLength };
+		},
 	});
 
 })();
