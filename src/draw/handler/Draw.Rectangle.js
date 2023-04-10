@@ -17,7 +17,8 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			fill: true,
 			fillColor: null, //same as color by default
 			fillOpacity: 0.2,
-			showArea: true,
+			showArea: false,
+			showDimensions: true,
 			clickable: true
 		},
 		metric: true // Whether to use the metric measurement system or imperial
@@ -39,22 +40,7 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			return;
 		}
 
-		this._isCurrentlyTwoClickDrawing = false;
 		L.Draw.SimpleShape.prototype.disable.call(this);
-	},
-
-	_onMouseUp: function (e) {
-		if (!this._shape && !this._isCurrentlyTwoClickDrawing) {
-			this._isCurrentlyTwoClickDrawing = true;
-			return;
-		}
-
-		// Make sure closing click is on map
-		if (this._isCurrentlyTwoClickDrawing && !_hasAncestor(e.target, 'leaflet-pane')) {
-			return;
-		}
-
-		L.Draw.SimpleShape.prototype._onMouseUp.call(this);
 	},
 
 	_drawShape: function (latlng) {
@@ -74,13 +60,15 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 	_getTooltipText: function () {
 		var tooltipText = L.Draw.SimpleShape.prototype._getTooltipText.call(this),
 			shape = this._shape,
-			showArea = this.options.showArea,
-			latLngs, area, subtext;
+			isMetric = this.options.metric,
+			showDimensions = this.options.shapeOptions.showDimensions,
+			subtext = '';
 
-		if (shape) {
-			latLngs = this._shape._defaultShape ? this._shape._defaultShape() : this._shape.getLatLngs();
-			area = L.GeometryUtil.geodesicArea(latLngs);
-			subtext = showArea ? L.GeometryUtil.readableArea(area, this.options.metric) : '';
+		var bounds = this._shape.getBounds();
+		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric);
+
+		if (shape && showDimensions) {
+			subtext += "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
 		}
 
 		return {
