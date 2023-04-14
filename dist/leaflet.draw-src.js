@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+2c92170, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+46a3502, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+2c92170";
+L.drawVersion = "1.0.2+46a3502";
 /**
  * @class L.Draw
  * @aka Draw
@@ -1355,10 +1355,17 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			fillColor: null, //same as color by default
 			fillOpacity: 0.2,
 			showArea: false,
-			showDimensions: true,
 			clickable: true
 		},
-		metric: true // Whether to use the metric measurement system or imperial
+		metric: true, // Whether to use the metric measurement system or imperial
+		precision: {
+			'ft': 2,
+			'mi': 2,
+			'nm': 2,
+			'm': 2,
+			'km': 2,
+		}, // Used in GeometryUtil.FormattedNumber
+		showDimensions: true, // Show length width in tooltip
 	},
 
 	// @method initialize(): void
@@ -1398,11 +1405,12 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 		var tooltipText = L.Draw.SimpleShape.prototype._getTooltipText.call(this),
 			shape = this._shape,
 			isMetric = this.options.metric,
-			showDimensions = this.options.shapeOptions.showDimensions,
+			precision = this.options.precision,
+			showDimensions = this.options.showDimensions,
 			subtext = '';
 
 		var bounds = this._shape.getBounds();
-		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric);
+		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
 
 		if (shape && showDimensions) {
 			subtext += "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
@@ -3604,12 +3612,13 @@ L.LatLngUtil = {
 
 		// @method getRectangleDimensions(map, latLngBounds, isMetric): { width: number, length: number}
 		// Returns length as distance between most NW and SW points and width as distance between most NW and NE points
-		getRectangleDimensions: function(map, latLngBounds, isMetric) {
+		getRectangleDimensions: function(map, latLngBounds, isMetric, precision) {
+			var isFeet = !isMetric;
+			var isNauticalMile = false;
+
 			var length = map.distance(latLngBounds.getNorthWest(), latLngBounds.getNorthEast());
 			var width = map.distance(latLngBounds.getNorthWest(), latLngBounds.getSouthWest());
-			var isFeet = false;
-			var isNauticalMile = false;
-			var precision = 2;
+
 			var formattedLength = L.GeometryUtil.readableDistance(length, isMetric, isFeet, isNauticalMile, precision)
 			var formattedWidth = L.GeometryUtil.readableDistance(width, isMetric, isFeet, isNauticalMile, precision)
 			return { width: formattedWidth, length: formattedLength };
