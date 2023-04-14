@@ -164,12 +164,13 @@
 
 		// @method getRectangleDimensions(map, latLngBounds, isMetric): { width: number, length: number}
 		// Returns length as distance between most NW and SW points and width as distance between most NW and NE points
-		getRectangleDimensions: function(map, latLngBounds, isMetric) {
+		getRectangleDimensions: function(map, latLngBounds, isMetric, precision) {
+			var isFeet = !isMetric;
+			var isNauticalMile = false;
+
 			var length = map.distance(latLngBounds.getNorthWest(), latLngBounds.getNorthEast());
 			var width = map.distance(latLngBounds.getNorthWest(), latLngBounds.getSouthWest());
-			var isFeet = false;
-			var isNauticalMile = false;
-			var precision = 2;
+
 			var formattedLength = L.GeometryUtil.readableDistance(length, isMetric, isFeet, isNauticalMile, precision)
 			var formattedWidth = L.GeometryUtil.readableDistance(width, isMetric, isFeet, isNauticalMile, precision)
 			return { width: formattedWidth, length: formattedLength };
