@@ -18,10 +18,17 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			fillColor: null, //same as color by default
 			fillOpacity: 0.2,
 			showArea: false,
-			showDimensions: true,
 			clickable: true
 		},
-		metric: true // Whether to use the metric measurement system or imperial
+		metric: true, // Whether to use the metric measurement system or imperial
+		precision: {
+			'ft': 2,
+			'mi': 2,
+			'nm': 2,
+			'm': 2,
+			'km': 2,
+		}, // Used in GeometryUtil.FormattedNumber
+		showDimensions: true, // Show length width in tooltip
 	},
 
 	// @method initialize(): void
@@ -61,11 +68,12 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 		var tooltipText = L.Draw.SimpleShape.prototype._getTooltipText.call(this),
 			shape = this._shape,
 			isMetric = this.options.metric,
-			showDimensions = this.options.shapeOptions.showDimensions,
+			precision = this.options.precision,
+			showDimensions = this.options.showDimensions,
 			subtext = '';
 
 		var bounds = this._shape.getBounds();
-		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric);
+		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
 
 		if (shape && showDimensions) {
 			subtext += "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
