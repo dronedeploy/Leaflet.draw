@@ -20,6 +20,20 @@ Please check out our [Api Documentation](https://leaflet.github.io/Leaflet.draw/
 
 Leaflet.draw 0.2.0 changes a LOT of things from 0.1. Please see [BREAKING CHANGES](https://github.com/Leaflet/Leaflet.draw/blob/master/BREAKINGCHANGES.md) for how to upgrade.
 
+# DroneDeploy
+## Linking Instructions
+1. Run `yarn`
+2. Run `yarn link`
+3. Go to angular2
+4. Update `start` in `package.json` to include `--skip-nx-cache` at the end
+5. Run `yarn link leaflet-draw`
+6. Run `yarn start`
+
+## Development Instructions
+1. Make changes in `src/` directory as needed
+2. Run `yarn build`
+3. angular2 should pick up changes in leaflet-draw library and rebuild
+
 ## In this readme
 
 - [Customizing Language](#customizing-language-and-text-in-leafletdraw)
