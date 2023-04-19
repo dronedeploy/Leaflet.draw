@@ -72,11 +72,12 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			showDimensions = this.options.showDimensions,
 			subtext = '';
 
-		var bounds = this._shape.getBounds();
-		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
-
 		if (shape && showDimensions) {
-			subtext += "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
+			var bounds = this._shape.getBounds();
+			var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
+			var length = dimension.length;
+			var width = dimension.width;
+			subtext += "Length: " + length + " " + "<br>Width: " + width;
 		}
 
 		return {

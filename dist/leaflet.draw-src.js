@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+46a3502, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+dbb38ab, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+46a3502";
+L.drawVersion = "1.0.2+dbb38ab";
 /**
  * @class L.Draw
  * @aka Draw
@@ -1409,11 +1409,12 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			showDimensions = this.options.showDimensions,
 			subtext = '';
 
-		var bounds = this._shape.getBounds();
-		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
-
 		if (shape && showDimensions) {
-			subtext += "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
+			var bounds = this._shape.getBounds();
+			var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
+			var length = dimension.length;
+			var width = dimension.width;
+			subtext += "Length: " + length + " " + "<br>Width: " + width;
 		}
 
 		return {
