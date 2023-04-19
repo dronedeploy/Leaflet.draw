@@ -22,7 +22,14 @@ L.Draw.Circle = L.Draw.SimpleShape.extend({
 		showRadius: true,
 		metric: true, // Whether to use the metric measurement system or imperial
 		feet: true, // When not metric, use feet instead of yards for display
-		nautic: false // When not metric, not feet use nautic mile for display
+		nautic: false, // When not metric, not feet use nautic mile for display
+		precision: {
+			m: 2,
+			mi: 2,
+			km: 2,
+			nm: 2,
+			ft: 2,
+		}
 	},
 
 	// @method initialize(): void
@@ -72,7 +79,7 @@ L.Draw.Circle = L.Draw.SimpleShape.extend({
 			var subtext = '';
 			if (showRadius) {
 				subtext = L.drawLocal.draw.handlers.circle.radius + ': ' +
-					L.GeometryUtil.readableDistance(radius, useMetric, this.options.feet, this.options.nautic);
+					L.GeometryUtil.readableDistance(radius, useMetric, this.options.feet, this.options.nautic, this.options.precision);
 			}
 			this._tooltip.updateContent({
 				text: this._endLabelText,

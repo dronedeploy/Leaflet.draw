@@ -65,6 +65,7 @@
 		// The value will be rounded as defined by the precision option object.
 		readableArea: function (area, isMetric, precision) {
 			var areaStr,
+				type,
 				units,
 				precision = L.Util.extend({}, defaultPrecision, precision);
 
@@ -159,6 +160,20 @@
 			var version = L.version.split('.');
 			//If Version is == 0.7.*
 			return parseInt(version[0], 10) === 0 && parseInt(version[1], 10) === 7;
+		},
+
+		// @method getRectangleDimensions(map, latLngBounds, isMetric): { width: number, length: number}
+		// Returns length as distance between most NW and SW points and width as distance between most NW and NE points
+		getRectangleDimensions: function(map, latLngBounds, isMetric, precision) {
+			var isFeet = !isMetric;
+			var isNauticalMile = false;
+
+			var length = map.distance(latLngBounds.getNorthWest(), latLngBounds.getNorthEast());
+			var width = map.distance(latLngBounds.getNorthWest(), latLngBounds.getSouthWest());
+
+			var formattedLength = L.GeometryUtil.readableDistance(length, isMetric, isFeet, isNauticalMile, precision)
+			var formattedWidth = L.GeometryUtil.readableDistance(width, isMetric, isFeet, isNauticalMile, precision)
+			return { width: formattedWidth, length: formattedLength };
 		},
 	});
 

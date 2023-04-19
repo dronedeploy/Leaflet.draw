@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+f4aee15, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+38d2559, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+f4aee15";
+L.drawVersion = "1.0.2+38d2559";
 /**
  * @class L.Draw
  * @aka Draw
@@ -1316,8 +1316,8 @@ L.Draw.SimpleShape = L.Draw.Feature.extend({
 
 		this._tooltip.updatePosition(latlng);
 		if (this._isDrawing) {
-			this._tooltip.updateContent(this._getTooltipText());
 			this._drawShape(latlng);
+			this._tooltip.updateContent(this._getTooltipText());
 		}
 	},
 
@@ -1354,10 +1354,18 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			fill: true,
 			fillColor: null, //same as color by default
 			fillOpacity: 0.2,
-			showArea: true,
+			showArea: false,
 			clickable: true
 		},
-		metric: true // Whether to use the metric measurement system or imperial
+		metric: true, // Whether to use the metric measurement system or imperial
+		precision: {
+			'ft': 2,
+			'mi': 2,
+			'nm': 2,
+			'm': 2,
+			'km': 2,
+		}, // Used in GeometryUtil.FormattedNumber
+		showDimensions: true, // Show length width in tooltip
 	},
 
 	// @method initialize(): void
@@ -1376,22 +1384,7 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			return;
 		}
 
-		this._isCurrentlyTwoClickDrawing = false;
 		L.Draw.SimpleShape.prototype.disable.call(this);
-	},
-
-	_onMouseUp: function (e) {
-		if (!this._shape && !this._isCurrentlyTwoClickDrawing) {
-			this._isCurrentlyTwoClickDrawing = true;
-			return;
-		}
-
-		// Make sure closing click is on map
-		if (this._isCurrentlyTwoClickDrawing && !_hasAncestor(e.target, 'leaflet-pane')) {
-			return;
-		}
-
-		L.Draw.SimpleShape.prototype._onMouseUp.call(this);
 	},
 
 	_drawShape: function (latlng) {
@@ -1411,13 +1404,16 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 	_getTooltipText: function () {
 		var tooltipText = L.Draw.SimpleShape.prototype._getTooltipText.call(this),
 			shape = this._shape,
-			showArea = this.options.showArea,
-			latLngs, area, subtext;
+			isMetric = this.options.metric,
+			precision = this.options.precision,
+			showDimensions = this.options.showDimensions,
+			subtext = '';
 
-		if (shape) {
-			latLngs = this._shape._defaultShape ? this._shape._defaultShape() : this._shape.getLatLngs();
-			area = L.GeometryUtil.geodesicArea(latLngs);
-			subtext = showArea ? L.GeometryUtil.readableArea(area, this.options.metric) : '';
+		var bounds = this._shape.getBounds();
+		var dimension = L.GeometryUtil.getRectangleDimensions(this._map, bounds, isMetric, precision);
+
+		if (shape && showDimensions) {
+			subtext += "Length: " + dimension.length + " " + "<br>Width: " + dimension.width;
 		}
 
 		return {
@@ -1769,7 +1765,14 @@ L.Draw.Circle = L.Draw.SimpleShape.extend({
 		showRadius: true,
 		metric: true, // Whether to use the metric measurement system or imperial
 		feet: true, // When not metric, use feet instead of yards for display
-		nautic: false // When not metric, not feet use nautic mile for display
+		nautic: false, // When not metric, not feet use nautic mile for display
+		precision: {
+			m: 2,
+			mi: 2,
+			km: 2,
+			nm: 2,
+			ft: 2,
+		}
 	},
 
 	// @method initialize(): void
@@ -1819,7 +1822,7 @@ L.Draw.Circle = L.Draw.SimpleShape.extend({
 			var subtext = '';
 			if (showRadius) {
 				subtext = L.drawLocal.draw.handlers.circle.radius + ': ' +
-					L.GeometryUtil.readableDistance(radius, useMetric, this.options.feet, this.options.nautic);
+					L.GeometryUtil.readableDistance(radius, useMetric, this.options.feet, this.options.nautic, this.options.precision);
 			}
 			this._tooltip.updateContent({
 				text: this._endLabelText,
@@ -3517,6 +3520,7 @@ L.LatLngUtil = {
 		// The value will be rounded as defined by the precision option object.
 		readableArea: function (area, isMetric, precision) {
 			var areaStr,
+				type,
 				units,
 				precision = L.Util.extend({}, defaultPrecision, precision);
 
@@ -3611,6 +3615,20 @@ L.LatLngUtil = {
 			var version = L.version.split('.');
 			//If Version is == 0.7.*
 			return parseInt(version[0], 10) === 0 && parseInt(version[1], 10) === 7;
+		},
+
+		// @method getRectangleDimensions(map, latLngBounds, isMetric): { width: number, length: number}
+		// Returns length as distance between most NW and SW points and width as distance between most NW and NE points
+		getRectangleDimensions: function(map, latLngBounds, isMetric, precision) {
+			var isFeet = !isMetric;
+			var isNauticalMile = false;
+
+			var length = map.distance(latLngBounds.getNorthWest(), latLngBounds.getNorthEast());
+			var width = map.distance(latLngBounds.getNorthWest(), latLngBounds.getSouthWest());
+
+			var formattedLength = L.GeometryUtil.readableDistance(length, isMetric, isFeet, isNauticalMile, precision)
+			var formattedWidth = L.GeometryUtil.readableDistance(width, isMetric, isFeet, isNauticalMile, precision)
+			return { width: formattedWidth, length: formattedLength };
 		},
 	});
 
