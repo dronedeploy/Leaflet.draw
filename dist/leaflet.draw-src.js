@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+dbb38ab, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+38d2559, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+dbb38ab";
+L.drawVersion = "1.0.2+38d2559";
 /**
  * @class L.Draw
  * @aka Draw
@@ -1766,7 +1766,14 @@ L.Draw.Circle = L.Draw.SimpleShape.extend({
 		showRadius: true,
 		metric: true, // Whether to use the metric measurement system or imperial
 		feet: true, // When not metric, use feet instead of yards for display
-		nautic: false // When not metric, not feet use nautic mile for display
+		nautic: false, // When not metric, not feet use nautic mile for display
+		precision: {
+			m: 2,
+			mi: 2,
+			km: 2,
+			nm: 2,
+			ft: 2,
+		}
 	},
 
 	// @method initialize(): void
@@ -1816,7 +1823,7 @@ L.Draw.Circle = L.Draw.SimpleShape.extend({
 			var subtext = '';
 			if (showRadius) {
 				subtext = L.drawLocal.draw.handlers.circle.radius + ': ' +
-					L.GeometryUtil.readableDistance(radius, useMetric, this.options.feet, this.options.nautic);
+					L.GeometryUtil.readableDistance(radius, useMetric, this.options.feet, this.options.nautic, this.options.precision);
 			}
 			this._tooltip.updateContent({
 				text: this._endLabelText,
