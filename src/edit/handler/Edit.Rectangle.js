@@ -12,6 +12,15 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		this._moveMarker = this._createMarker(center, this.options.moveIcon);
 	},
 
+	_createRotateMarker: function () {
+		var bounds = this._shape.getBounds(),
+			center = bounds.getCenter();
+
+		this._rotateMarker = this._createMarker(center, this.options.rotateIcon);
+
+		this._bindMarker(this._rotateMarker);
+	},
+
 	_createResizeMarker: function () {
 		var corners = this._getCorners();
 
@@ -47,6 +56,11 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 			center = bounds.getCenter();
 
 			marker.setLatLng(center);
+		} else if (marker === this._rotateMarker) {
+			bounds = this._shape.getBounds();
+			center = bounds.getCenter();
+
+			marker.setLatLng(center);
 		}
 
 		this._toggleCornerMarkers(1);
@@ -73,7 +87,7 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		// Reposition the resize markers
 		this._repositionCornerMarkers();
 
-		this._map.fire(L.Draw.Event.EDITMOVE, {layer: this._shape});
+		this._map.fire(L.Draw.Event.EDITMOVE, { layer: this._shape });
 	},
 
 	_resize: function (latlng) {
@@ -85,8 +99,9 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		// Reposition the move marker
 		bounds = this._shape.getBounds();
 		this._moveMarker.setLatLng(bounds.getCenter());
+		this._rotateMarker.setLatLng(bounds.getCenter());
 
-		this._map.fire(L.Draw.Event.EDITRESIZE, {layer: this._shape});
+		this._map.fire(L.Draw.Event.EDITRESIZE, { layer: this._shape });
 	},
 
 	_getCorners: function () {

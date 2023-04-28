@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+38d2559, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+594137a, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+38d2559";
+L.drawVersion = "1.0.2+594137a";
 /**
  * @class L.Draw
  * @aka Draw
@@ -1366,7 +1366,7 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			'km': 2,
 		}, // Used in GeometryUtil.FormattedNumber
 		showDimensions: true, // Show length width in tooltip
-	},
+	},	
 
 	// @method initialize(): void
 	initialize: function (map, options) {
@@ -2674,6 +2674,10 @@ L.Edit.SimpleShape = L.Handler.extend({
 			iconSize: new L.Point(8, 8),
 			className: 'leaflet-div-icon leaflet-editing-icon leaflet-edit-move'
 		}),
+		rotateIcon: new L.DivIcon({
+			iconSize: new L.Point(8, 8),
+			className: 'leaflet-div-icon leaflet-editing-icon leaflet-edit-rotate'
+		}),
 		resizeIcon: new L.DivIcon({
 			iconSize: new L.Point(8, 8),
 			className: 'leaflet-div-icon leaflet-editing-icon leaflet-edit-resize'
@@ -2681,6 +2685,10 @@ L.Edit.SimpleShape = L.Handler.extend({
 		touchMoveIcon: new L.DivIcon({
 			iconSize: new L.Point(20, 20),
 			className: 'leaflet-div-icon leaflet-editing-icon leaflet-edit-move leaflet-touch-icon'
+		}),
+		touchRotateIcon: new L.DivIcon({
+			iconSize: new L.Point(20, 20),
+			className: 'leaflet-div-icon leaflet-editing-icon leaflet-edit-rotate leaflet-touch-icon'
 		}),
 		touchResizeIcon: new L.DivIcon({
 			iconSize: new L.Point(20, 20),
@@ -2693,6 +2701,7 @@ L.Edit.SimpleShape = L.Handler.extend({
 		// if touch, switch to touch icon
 		if (L.Browser.touch) {
 			this.options.moveIcon = this.options.touchMoveIcon;
+			this.options.rotateIcon = this.options.touchrotateIcon;
 			this.options.resizeIcon = this.options.touchResizeIcon;
 		}
 
@@ -2727,6 +2736,7 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (shape._map) {
 			this._unbindMarker(this._moveMarker);
+			this._unbindMarker(this._rotateMarker);
 
 			for (var i = 0, l = this._resizeMarkers.length; i < l; i++) {
 				this._unbindMarker(this._resizeMarkers[i]);
@@ -2755,11 +2765,18 @@ L.Edit.SimpleShape = L.Handler.extend({
 		// Create center marker
 		this._createMoveMarker();
 
+		// Create rotate marker
+		this._createRotateMarker();
+
 		// Create edge marker
 		this._createResizeMarker();
 	},
 
 	_createMoveMarker: function () {
+		// Children override
+	},
+
+	_createRotateMarker: function () {
 		// Children override
 	},
 
@@ -2824,6 +2841,8 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (marker === this._moveMarker) {
 			this._move(latlng);
+		} else if (marker === this._rotateMarker) {
+			this._move(latlng);
 		} else {
 			this._resize(latlng);
 		}
@@ -2842,7 +2861,7 @@ L.Edit.SimpleShape = L.Handler.extend({
 	_onTouchStart: function (e) {
 		L.Edit.SimpleShape.prototype._onMarkerDragStart.call(this, e);
 
-		if (typeof(this._getCorners) === 'function') {
+		if (typeof (this._getCorners) === 'function') {
 			// Save a reference to the opposite point
 			var corners = this._getCorners(),
 				marker = e.target,
@@ -2865,6 +2884,8 @@ L.Edit.SimpleShape = L.Handler.extend({
 			marker = e.target;
 
 		if (marker === this._moveMarker) {
+			this._move(latlng);
+		} else if (marker === this._rotateMarker) {
 			this._move(latlng);
 		} else {
 			this._resize(latlng);
@@ -2909,6 +2930,15 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		this._moveMarker = this._createMarker(center, this.options.moveIcon);
 	},
 
+	_createRotateMarker: function () {
+		var bounds = this._shape.getBounds(),
+			center = bounds.getCenter();
+
+		this._rotateMarker = this._createMarker(center, this.options.rotateIcon);
+
+		this._bindMarker(this._rotateMarker);
+	},
+
 	_createResizeMarker: function () {
 		var corners = this._getCorners();
 
@@ -2944,6 +2974,11 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 			center = bounds.getCenter();
 
 			marker.setLatLng(center);
+		} else if (marker === this._rotateMarker) {
+			bounds = this._shape.getBounds();
+			center = bounds.getCenter();
+
+			marker.setLatLng(center);
 		}
 
 		this._toggleCornerMarkers(1);
@@ -2970,7 +3005,7 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		// Reposition the resize markers
 		this._repositionCornerMarkers();
 
-		this._map.fire(L.Draw.Event.EDITMOVE, {layer: this._shape});
+		this._map.fire(L.Draw.Event.EDITMOVE, { layer: this._shape });
 	},
 
 	_resize: function (latlng) {
@@ -2982,8 +3017,9 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		// Reposition the move marker
 		bounds = this._shape.getBounds();
 		this._moveMarker.setLatLng(bounds.getCenter());
+		this._rotateMarker.setLatLng(bounds.getCenter());
 
-		this._map.fire(L.Draw.Event.EDITRESIZE, {layer: this._shape});
+		this._map.fire(L.Draw.Event.EDITRESIZE, { layer: this._shape });
 	},
 
 	_getCorners: function () {
