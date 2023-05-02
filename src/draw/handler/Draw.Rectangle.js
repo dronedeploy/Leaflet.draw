@@ -29,7 +29,7 @@ L.Draw.Rectangle = L.Draw.SimpleShape.extend({
 			'km': 2,
 		}, // Used in GeometryUtil.FormattedNumber
 		showDimensions: true, // Show length width in tooltip
-	},
+	},	
 
 	// @method initialize(): void
 	initialize: function (map, options) {
