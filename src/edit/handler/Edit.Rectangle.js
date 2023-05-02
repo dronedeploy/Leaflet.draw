@@ -12,7 +12,6 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		this._moveMarker = this._createMarker(center, this.options.moveIcon);
 	},
 
-
 	_createResizeMarker: function () {
 		var corners = this._getCorners();
 
@@ -39,6 +38,11 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 
 		// Reset move marker position to the center
 		if (marker === this._moveMarker) {
+			bounds = this._shape.getBounds();
+			center = bounds.getCenter();
+
+			marker.setLatLng(center);
+		} else if (marker === this._rotateMarker) {
 			bounds = this._shape.getBounds();
 			center = bounds.getCenter();
 

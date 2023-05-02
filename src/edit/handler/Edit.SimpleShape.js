@@ -71,6 +71,7 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (shape._map) {
 			this._unbindMarker(this._moveMarker);
+			this._unbindMarker(this._rotateMarker);
 
 			for (var i = 0, l = this._resizeMarkers.length; i < l; i++) {
 				this._unbindMarker(this._resizeMarkers[i]);
@@ -99,11 +100,18 @@ L.Edit.SimpleShape = L.Handler.extend({
 		// Create center marker
 		this._createMoveMarker();
 
+		// Create rotate marker
+		this._createRotateMarker();
+
 		// Create edge marker
 		this._createResizeMarker();
 	},
 
 	_createMoveMarker: function () {
+		// Children override
+	},
+
+	_createRotateMarker: function () {
 		// Children override
 	},
 
@@ -168,6 +176,8 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (marker === this._moveMarker) {
 			this._move(latlng);
+		} else if (marker === this._rotateMarker) {
+			this._move(latlng);
 		} else {
 			this._resize(latlng);
 		}
@@ -209,6 +219,8 @@ L.Edit.SimpleShape = L.Handler.extend({
 			marker = e.target;
 
 		if (marker === this._moveMarker) {
+			this._move(latlng);
+		} else if (marker === this._rotateMarker) {
 			this._move(latlng);
 		} else {
 			this._resize(latlng);
