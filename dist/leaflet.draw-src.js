@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+594137a, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+1c5ce5e, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+594137a";
+L.drawVersion = "1.0.2+1c5ce5e";
 /**
  * @class L.Draw
  * @aka Draw
@@ -2736,7 +2736,7 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (shape._map) {
 			this._unbindMarker(this._moveMarker);
-			this._unbindMarker(this._rotateMarker);
+			// this._unbindMarker(this._rotateMarker);
 
 			for (var i = 0, l = this._resizeMarkers.length; i < l; i++) {
 				this._unbindMarker(this._resizeMarkers[i]);
@@ -2766,7 +2766,7 @@ L.Edit.SimpleShape = L.Handler.extend({
 		this._createMoveMarker();
 
 		// Create rotate marker
-		this._createRotateMarker();
+		// this._createRotateMarker();
 
 		// Create edge marker
 		this._createResizeMarker();
@@ -2776,9 +2776,9 @@ L.Edit.SimpleShape = L.Handler.extend({
 		// Children override
 	},
 
-	_createRotateMarker: function () {
-		// Children override
-	},
+	// _createRotateMarker: function () {
+	// 	// Children override
+	// },
 
 	_createResizeMarker: function () {
 		// Children override
@@ -2841,11 +2841,16 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (marker === this._moveMarker) {
 			this._move(latlng);
-		} else if (marker === this._rotateMarker) {
-			this._move(latlng);
 		} else {
 			this._resize(latlng);
 		}
+		// if (marker === this._moveMarker) {
+		// 	this._move(latlng);
+		// } else if (marker === this._rotateMarker) {
+		// 	this._move(latlng);
+		// } else {
+		// 	this._resize(latlng);
+		// }
 
 		this._shape.redraw();
 		this._shape.fire('editdrag');
@@ -2885,11 +2890,16 @@ L.Edit.SimpleShape = L.Handler.extend({
 
 		if (marker === this._moveMarker) {
 			this._move(latlng);
-		} else if (marker === this._rotateMarker) {
-			this._move(latlng);
 		} else {
 			this._resize(latlng);
 		}
+		// if (marker === this._moveMarker) {
+		// 	this._move(latlng);
+		// } else if (marker === this._rotateMarker) {
+		// 	this._move(latlng);
+		// } else {
+		// 	this._resize(latlng);
+		// }
 
 		this._shape.redraw();
 
@@ -2930,14 +2940,14 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		this._moveMarker = this._createMarker(center, this.options.moveIcon);
 	},
 
-	_createRotateMarker: function () {
-		var bounds = this._shape.getBounds(),
-			center = bounds.getCenter();
+	// _createRotateMarker: function () {
+	// 	var bounds = this._shape.getBounds(),
+	// 		center = bounds.getCenter();
 
-		this._rotateMarker = this._createMarker(center, this.options.rotateIcon);
+	// 	this._rotateMarker = this._createMarker(center, this.options.rotateIcon);
 
-		this._bindMarker(this._rotateMarker);
-	},
+	// 	this._bindMarker(this._rotateMarker);
+	// },
 
 	_createResizeMarker: function () {
 		var corners = this._getCorners();
@@ -2959,7 +2969,8 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 			marker = e.target,
 			currentCornerIndex = marker._cornerIndex;
 
-		this._oppositeCorner = corners[(currentCornerIndex + 2) % 4];
+		// this._oppositeCorner = corners[(currentCornerIndex + 2) % 4];
+		this._oppositeCornerIndex = (currentCornerIndex + 2) % 4;
 
 		this._toggleCornerMarkers(0, currentCornerIndex);
 	},
@@ -2974,12 +2985,13 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 			center = bounds.getCenter();
 
 			marker.setLatLng(center);
-		} else if (marker === this._rotateMarker) {
-			bounds = this._shape.getBounds();
-			center = bounds.getCenter();
-
-			marker.setLatLng(center);
 		}
+		//  else if (marker === this._rotateMarker) {
+		// 	bounds = this._shape.getBounds();
+		// 	center = bounds.getCenter();
+
+		// 	marker.setLatLng(center);
+		// }
 
 		this._toggleCornerMarkers(1);
 
@@ -3008,28 +3020,90 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 		this._map.fire(L.Draw.Event.EDITMOVE, { layer: this._shape });
 	},
 
+	_slope: function (x1, y1, x2, y2) {
+		return (y2 - y1) / (x2 - x1);
+		// return function (x, y) {
+		// 	return (y - y1) == slope * (x - x1);
+		// }
+	},
+
+	// FIX setBounds should create rectangle based on rotation
 	_resize: function (latlng) {
 		var bounds;
 
 		// Update the shape based on the current position of this corner and the opposite point
-		this._shape.setBounds(L.latLngBounds(latlng, this._oppositeCorner));
+		// this._shape.setBounds(L.latLngBounds(latlng, this._oppositeCorner));
 
 		// Reposition the move marker
+		// this._rotateMarker.setLatLng(bounds.getCenter());
+
+		// this._map.fire(L.Draw.Event.EDITRESIZE, { layer: this._shape });
+
+		// console.log(this._shape);
+
+		const corners = this._getCorners();
+		const anchor = corners[this._oppositeCornerIndex];
+		const oldA = corners[(this._oppositeCornerIndex + 1) % 4];
+		const oldB = corners[(this._oppositeCornerIndex + 3) % 4];
+
+		const projectedA = this._map.project(oldA);
+		const projectedB = this._map.project(oldB);
+		const projectedAnchor = this._map.project(anchor);
+		const projectedHandle = this._map.project(latlng);
+
+		const dot = function (p1, p2) { return p1.x * p2.x + p1.y * p2.y }
+		const scale = function (scalar, point) { return ({ x: point.x * scalar, y: point.y * scalar }) }
+		const add = function (p1, p2) { return ({ x: p1.x + p2.x, y: p1.y + p2.y }) }
+		const sub = function (p1, p2) { return ({ x: p2.x - p1.x, y: p2.y - p1.y }) }
+		const mag = function (p) { return Math.sqrt(p.x * p.x + p.y * p.y) }
+		const norm = function (p) { return ({ x: p.x / mag(p), y: p.y / mag(p) }) }
+
+		const offset = sub(projectedAnchor, projectedHandle)
+		const aHat = norm(sub(projectedAnchor, projectedA))
+		const bHat = norm(sub(projectedAnchor, projectedB))
+
+		const jaSide = scale(dot(offset, aHat), aHat)
+		const jbSide = scale(dot(offset, bHat), bHat)
+
+		const newA = add(projectedAnchor, jaSide);
+		const newB = add(projectedAnchor, jbSide);
+
+		var newCorners = [0, 0, 0, 0]
+		newCorners[(this._oppositeCornerIndex + 2) % 4] = latlng
+		newCorners[this._oppositeCornerIndex] = anchor
+		newCorners[(this._oppositeCornerIndex + 1) % 4] = this._map.unproject(newA)
+		newCorners[(this._oppositeCornerIndex + 3) % 4] = this._map.unproject(newB)
+
+		this._shape._setLatLngs(newCorners);
 		bounds = this._shape.getBounds();
 		this._moveMarker.setLatLng(bounds.getCenter());
-		this._rotateMarker.setLatLng(bounds.getCenter());
-
 		this._map.fire(L.Draw.Event.EDITRESIZE, { layer: this._shape });
 	},
 
-	_getCorners: function () {
-		var bounds = this._shape.getBounds(),
-			nw = bounds.getNorthWest(),
-			ne = bounds.getNorthEast(),
-			se = bounds.getSouthEast(),
-			sw = bounds.getSouthWest();
+	// _line_intersect: function (x1, y1, x2, y2, x3, y3, x4, y4) {
+	// 	var ua, ub, denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+	// 	if (denom == 0) {
+	// 		return null;
+	// 	}
+	// 	ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+	// 	ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+	// 	return {
+	// 		x: x1 + ua * (x2 - x1),
+	// 		y: y1 + ua * (y2 - y1),
+	// 		seg1: ua >= 0 && ua <= 1,
+	// 		seg2: ub >= 0 && ub <= 1
+	// 	}
+	// },
 
-		return [nw, ne, se, sw];
+	_getCorners: function () {
+		// var bounds = this._shape.getBounds(),
+		// 	nw = bounds.getNorthWest(),
+		// 	ne = bounds.getNorthEast(),
+		// 	se = bounds.getSouthEast(),
+		// 	sw = bounds.getSouthWest();
+
+		// return [nw, ne, se, sw];
+		return this._shape.getLatLngs()[0];
 	},
 
 	_toggleCornerMarkers: function (opacity) {
