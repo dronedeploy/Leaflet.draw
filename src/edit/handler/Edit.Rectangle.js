@@ -27,6 +27,9 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 	_onMarkerDragStart: function (e) {
 		L.Edit.SimpleShape.prototype._onMarkerDragStart.call(this, e);
 
+		var marker = e.target,
+			currentCornerIndex = marker._cornerIndex;
+
 		this._oppositeCornerIndex = (currentCornerIndex + 2) % 4;
 
 		this._toggleCornerMarkers(0, currentCornerIndex);
@@ -38,11 +41,6 @@ L.Edit.Rectangle = L.Edit.SimpleShape.extend({
 
 		// Reset move marker position to the center
 		if (marker === this._moveMarker) {
-			bounds = this._shape.getBounds();
-			center = bounds.getCenter();
-
-			marker.setLatLng(center);
-		} else if (marker === this._rotateMarker) {
 			bounds = this._shape.getBounds();
 			center = bounds.getCenter();
 
