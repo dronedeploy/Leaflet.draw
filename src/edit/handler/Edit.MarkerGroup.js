@@ -82,8 +82,7 @@ L.Edit.MarkerGroup = L.Handler.extend({
 
 		if (this._markerGroup._map) {
 			this._markerGroup._map
-				.off('click', this._onClick, this)
-				.off('click', this._onTouch, this);
+				.off('click', this._onClick, this);
 			if (this._markerGroup) {
 				var self = this;
 				this._markerGroup.eachLayer(function (layer) {
@@ -98,8 +97,7 @@ L.Edit.MarkerGroup = L.Handler.extend({
 			this._markerGroup._map.removeLayer(this._mouseMarker);
 			this._markerGroup._map
 				.off('mousemove', this._onMouseMove, this)
-				.off('click', this._onClick, this)
-				.off('click', this._onTouch, this);
+				.off('click', this._onClick, this);
 			this._mouseMarker.off('click', this._onClick, this);
 			delete this._mouseMarker;
 			this._tooltip.dispose();

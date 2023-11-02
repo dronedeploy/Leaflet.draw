@@ -1,5 +1,5 @@
 /*
- Leaflet.draw 1.0.2+7bcd4b7, a plugin that adds drawing and editing tools to Leaflet powered maps.
+ Leaflet.draw 1.0.2+f611fa2, a plugin that adds drawing and editing tools to Leaflet powered maps.
  (c) 2012-2017, Jacob Toye, Jon West, Smartrak, Leaflet
 
  https://github.com/Leaflet/Leaflet.draw
@@ -8,7 +8,7 @@
 (function (window, document, undefined) {/**
  * Leaflet.draw assumes that you have already included the Leaflet library.
  */
-L.drawVersion = "1.0.2+7bcd4b7";
+L.drawVersion = "1.0.2+f611fa2";
 /**
  * @class L.Draw
  * @aka Draw
@@ -2006,8 +2006,7 @@ L.Edit.MarkerGroup = L.Handler.extend({
 
 		if (this._markerGroup._map) {
 			this._markerGroup._map
-				.off('click', this._onClick, this)
-				.off('click', this._onTouch, this);
+				.off('click', this._onClick, this);
 			if (this._markerGroup) {
 				var self = this;
 				this._markerGroup.eachLayer(function (layer) {
@@ -2022,8 +2021,7 @@ L.Edit.MarkerGroup = L.Handler.extend({
 			this._markerGroup._map.removeLayer(this._mouseMarker);
 			this._markerGroup._map
 				.off('mousemove', this._onMouseMove, this)
-				.off('click', this._onClick, this)
-				.off('click', this._onTouch, this);
+				.off('click', this._onClick, this);
 			this._mouseMarker.off('click', this._onClick, this);
 			delete this._mouseMarker;
 			this._tooltip.dispose();
