@@ -165,14 +165,6 @@ and then use:
 
     jake test
 
-## Documentation
-
-Documentation is build with Leafdoc, to generate the documentation use
-
-    jake docs
-
-and the generated html documentation is saved to `./docs/leaflet-draw-latest.html`
-
 ## Thanks
 
 Touch friendly version of Leaflet.draw was created by Michael Guild (https://github.com/michaelguild13).

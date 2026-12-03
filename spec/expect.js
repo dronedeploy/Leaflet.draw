@@ -550,6 +550,16 @@
     }
   };
 
+  // Turns JSON-escaped text into single-quote-safe text: `\"` becomes `"` and
+  // `'` becomes `\'`. Escapes are consumed pairwise so an escaped backslash is
+  // never mistaken for the start of another escape.
+  function unescapeDoubleQuote (str) {
+    return str.replace(/\\([\s\S])|'/g, function (match, escaped) {
+      if (escaped === '"') return '"';
+      return escaped ? match : "\\'";
+    });
+  }
+
   /**
    * Inspects an object.
    *
@@ -581,9 +591,7 @@
           return stylize('undefined', 'undefined');
 
         case 'string':
-          var simple = '\'' + json.stringify(value).replace(/^"|"$/g, '')
-                                                   .replace(/'/g, "\\'")
-                                                   .replace(/\\"/g, '"') + '\'';
+          var simple = '\'' + unescapeDoubleQuote(json.stringify(value).replace(/^"|"$/g, '')) + '\'';
           return stylize(simple, 'string');
 
         case 'number':
@@ -706,9 +714,7 @@
             name = name.substr(1, name.length - 2);
             name = stylize(name, 'name');
           } else {
-            name = name.replace(/'/g, "\\'")
-                       .replace(/\\"/g, '"')
-                       .replace(/(^"|"$)/g, "'");
+            name = unescapeDoubleQuote(name).replace(/(^"|"$)/g, "'");
             name = stylize(name, 'string');
           }
         }

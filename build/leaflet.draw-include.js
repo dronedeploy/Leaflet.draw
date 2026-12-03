@@ -37,6 +37,9 @@
 
 	var path = getSrcUrl();
     for (var i = 0; i < scripts.length; i++) {
-		document.writeln("<script src='" + path + scripts[i] + "'></script>");
+		var src = (path + scripts[i]).replace(/[&<>"']/g, function (c) {
+			return '&#' + c.charCodeAt(0) + ';';
+		});
+		document.writeln('<script src="' + src + '"></script>');
 	}
 })();
