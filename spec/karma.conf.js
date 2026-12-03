@@ -28,7 +28,8 @@ module.exports = function (config) {
 
 		plugins: [
 			'karma-mocha',
-			'karma-phantomjs-launcher'],
+			'karma-chrome-launcher',
+			'karma-coverage'],
 
 		// frameworks to use
 		frameworks: ['mocha'],
@@ -60,28 +61,22 @@ module.exports = function (config) {
 		// - Firefox
 		// - Opera
 		// - Safari (only Mac)
-		// - PhantomJS
+		// - ChromeHeadless
 		// - IE (only Windows)
 		browsers: [
-			'PhantomJSCustom'
+			'ChromeHeadlessCI'
 		],
 
 		customLaunchers: {
-			'PhantomJSCustom': {
-				base: 'PhantomJS',
-				flags: ['--load-images=true'],
-				options: {
-					onCallback: function (data) {
-						if (data.render) {
-							page.render(data.render);
-						}
-					}
-				}
+			'ChromeHeadlessCI': {
+				base: 'ChromeHeadless',
+				// Chrome refuses to run as root (e.g. in CI containers) without this
+				flags: ['--no-sandbox']
 			}
 		},
 
 		// If browser does not capture in given timeout [ms], kill it
-		captureTimeout: 5000,
+		captureTimeout: 60000,
 
 		// Continuous Integration mode
 		// if true, it capture browsers, run tests and exit

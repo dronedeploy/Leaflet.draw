@@ -55,7 +55,7 @@ task('build', {async: true}, function (compsBase32, buildName, officialRelease) 
     });
 });
 
-desc('Run PhantomJS tests');
+desc('Run headless Chrome tests');
 task('test', ['lint', 'lintspec'], {async: true}, function () {
     build.test(complete);
 });

@@ -231,7 +231,7 @@ exports.test = function (complete, fail) {
     var karma = require('karma'),
         testConfig = {configFile: __dirname + '/../spec/karma.conf.js'};
 
-    testConfig.browsers = ['PhantomJSCustom'];
+    testConfig.browsers = ['ChromeHeadlessCI'];
 
     function isArgv(optName) {
         return process.argv.indexOf(optName) !== -1;
@@ -239,15 +239,6 @@ exports.test = function (complete, fail) {
 
     if (isArgv('--chrome')) {
         testConfig.browsers.push('Chrome');
-    }
-    if (isArgv('--safari')) {
-        testConfig.browsers.push('Safari');
-    }
-    if (isArgv('--ff')) {
-        testConfig.browsers.push('Firefox');
-    }
-    if (isArgv('--ie')) {
-        testConfig.browsers.push('IE');
     }
 
     if (isArgv('--cov')) {
