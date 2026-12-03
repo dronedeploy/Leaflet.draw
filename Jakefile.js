@@ -7,13 +7,12 @@
  npm install
 
  To check the code for errors and build Leaflet from source, run "jake".
- To run the tests, run "jake test". To build the documentation, run "jake docs".
+ To run the tests, run "jake test".
 
  For a custom build, open build/build.html in the browser and follow the instructions.
  */
 
 var build = require('./build/build.js'),
-    buildDocs = require('./build/docs'),
     git = require('git-rev');
 
 function hint(msg, args) {
@@ -58,11 +57,6 @@ task('build', {async: true}, function (compsBase32, buildName, officialRelease) 
 desc('Run headless Chrome tests');
 task('test', ['lint', 'lintspec'], {async: true}, function () {
     build.test(complete);
-});
-
-desc('Build documentation');
-task('docs', {}, function () {
-    buildDocs();
 });
 
 task('default', ['build', 'test']);
